@@ -1,0 +1,8 @@
+apiVersion: v2
+name: sufyan-store
+description: Helm chart for the Sufyan Store platform (api + web)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+maintainers:
+  - name: sufyanwithcode

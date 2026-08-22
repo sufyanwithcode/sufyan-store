@@ -1,0 +1,26 @@
+{
+  "name": "sufyan-store",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sufyan Store - production-grade full-stack supermarket e-commerce platform.",
+  "author": "Sufyan (sufyanwithcode)",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @sufyan-store/api",
+    "dev:web": "npm run dev -w @sufyan-store/web",
+    "build:api": "npm run build -w @sufyan-store/api",
+    "build:web": "npm run build -w @sufyan-store/web",
+    "lint": "echo \"Run per-workspace lint: npm run lint -w @sufyan-store/api\"",
+    "db:migrate": "npm run prisma:migrate -w @sufyan-store/api",
+    "db:seed": "npm run prisma:seed -w @sufyan-store/api",
+    "compose:up": "docker compose up -d --build",
+    "compose:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

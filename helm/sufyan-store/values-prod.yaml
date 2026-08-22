@@ -1,0 +1,10 @@
+# Production overrides: helm upgrade -f values.yaml -f values-prod.yaml
+api:
+  replicas: 3
+web:
+  replicas: 3
+config:
+  CORS_ORIGIN: "https://sufyanstore.example"
+  NEXT_PUBLIC_API_URL: "https://sufyanstore.example/api/v1"
+ingress:
+  tls: true

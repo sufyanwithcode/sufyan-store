@@ -1,0 +1,76 @@
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+  }
+
+  environment {
+    REGISTRY = "ghcr.io/sufyanwithcode"
+    IMAGE_API = "sufyan-store-api"
+    IMAGE_WEB = "sufyan-store-web"
+    TAG = "${env.GIT_COMMIT?.take(7) ?: 'latest'}"
+  }
+
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+
+    stage('API: install & typecheck') {
+      steps {
+        dir('apps/api') {
+          sh 'npm install'
+          sh 'npx prisma generate'
+          sh 'npm run build'
+        }
+      }
+    }
+
+    stage('Web: install & build') {
+      steps {
+        dir('apps/web') {
+          sh 'npm install'
+          sh 'npm run typecheck'
+          sh 'NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1 npm run build'
+        }
+      }
+    }
+
+    stage('Docker build') {
+      steps {
+        sh "docker build -t ${REGISTRY}/${IMAGE_API}:${TAG} ./apps/api"
+        sh "docker build --build-arg NEXT_PUBLIC_API_URL=https://sufyanstore.example/api/v1 -t ${REGISTRY}/${IMAGE_WEB}:${TAG} ./apps/web"
+      }
+    }
+
+    stage('Push image') {
+      when { branch 'main' }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'ghcr', usernameVariable: 'U', passwordVariable: 'P')]) {
+          sh 'echo $P | docker login ghcr.io -u $U --password-stdin'
+          sh "docker push ${REGISTRY}/${IMAGE_API}:${TAG}"
+          sh "docker push ${REGISTRY}/${IMAGE_WEB}:${TAG}"
+        }
+      }
+    }
+
+    stage('Deploy (staging)') {
+      when { branch 'develop' }
+      steps { echo 'kubectl set image / helm upgrade against staging cluster here' }
+    }
+
+    stage('Approve production') {
+      when { branch 'main' }
+      steps { input message: 'Deploy to production?' }
+    }
+
+    stage('Deploy (production)') {
+      when { branch 'main' }
+      steps { echo 'helm upgrade --install sufyan-store ./helm/sufyan-store -f values-prod.yaml' }
+    }
+  }
+
+  post {
+    always { echo "Build ${currentBuild.currentResult}" }
+  }
+}

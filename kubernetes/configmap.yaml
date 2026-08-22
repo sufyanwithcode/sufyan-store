@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sufyan-config
+  namespace: sufyan-store
+data:
+  NODE_ENV: "production"
+  API_PORT: "4000"
+  CORS_ORIGIN: "https://sufyanstore.example"
+  STORE_NAME: "Sufyan Store"
+  STORE_SUPPORT_PHONE: "03178939754"
+  NEXT_PUBLIC_API_URL: "https://sufyanstore.example/api/v1"

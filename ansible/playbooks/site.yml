@@ -1,0 +1,8 @@
+---
+# Provision an Ubuntu server to run the Sufyan Store docker-compose stack.
+- name: Provision Sufyan Store host
+  hosts: app
+  become: true
+  roles:
+    - docker
+    - nginx

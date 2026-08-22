@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Sufyan Store",
+    "slug": "sufyan-store",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#059669"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.sufyanwithcode.sufyanstore" },
+    "android": { "package": "com.sufyanwithcode.sufyanstore" },
+    "extra": {
+      "apiUrl": "http://10.0.2.2:4000/api/v1",
+      "supportPhone": "03178939754"
+    }
+  }
+}

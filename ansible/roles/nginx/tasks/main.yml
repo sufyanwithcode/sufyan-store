@@ -1,0 +1,16 @@
+---
+# The compose stack already ships an Nginx container.
+# This role is for an optional host-level Nginx acting as an edge TLS terminator.
+- name: Install nginx (edge, optional)
+  apt:
+    name: nginx
+    state: present
+    update_cache: true
+  when: install_edge_nginx | default(false)
+
+- name: Ensure nginx running
+  service:
+    name: nginx
+    state: started
+    enabled: true
+  when: install_edge_nginx | default(false)

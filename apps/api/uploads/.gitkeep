@@ -1,0 +1,2 @@
+# This folder holds uploaded product images at runtime.
+# In Docker it is a mounted volume (see docker-compose.yml).

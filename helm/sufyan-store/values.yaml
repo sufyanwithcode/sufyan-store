@@ -1,0 +1,42 @@
+# Default (development) values
+image:
+  registry: ghcr.io/sufyanwithcode
+  api:
+    repository: sufyan-store-api
+    tag: latest
+  web:
+    repository: sufyan-store-web
+    tag: latest
+  pullPolicy: IfNotPresent
+
+api:
+  replicas: 1
+  port: 4000
+  resources:
+    requests: { cpu: "100m", memory: "192Mi" }
+    limits: { cpu: "500m", memory: "512Mi" }
+
+web:
+  replicas: 1
+  port: 3000
+  resources:
+    requests: { cpu: "100m", memory: "192Mi" }
+    limits: { cpu: "500m", memory: "512Mi" }
+
+config:
+  NODE_ENV: production
+  CORS_ORIGIN: "http://localhost:3000"
+  STORE_SUPPORT_PHONE: "03178939754"
+  NEXT_PUBLIC_API_URL: "http://localhost:4000/api/v1"
+
+# Provide via `--set-string` or a separate secret in real deployments.
+secrets:
+  DATABASE_URL: "postgresql://sufyan:CHANGE_ME@postgres:5432/sufyan_store?schema=public"
+  JWT_ACCESS_SECRET: "CHANGE_ME"
+  JWT_REFRESH_SECRET: "CHANGE_ME"
+
+ingress:
+  enabled: true
+  className: nginx
+  host: sufyanstore.example
+  tls: false

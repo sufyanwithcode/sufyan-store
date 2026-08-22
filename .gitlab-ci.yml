@@ -1,0 +1,45 @@
+stages: [install, test, build, deploy]
+
+variables:
+  GIT_DEPTH: "10"
+
+.node:
+  image: node:20-alpine
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths: [apps/api/node_modules/, apps/web/node_modules/]
+
+api:build:
+  extends: .node
+  stage: build
+  script:
+    - cd apps/api
+    - npm install
+    - npx prisma generate
+    - npm run build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH'
+
+web:build:
+  extends: .node
+  stage: build
+  variables:
+    NEXT_PUBLIC_API_URL: "http://localhost:4000/api/v1"
+    NEXT_TELEMETRY_DISABLED: "1"
+  script:
+    - cd apps/web
+    - npm install
+    - npm run typecheck
+    - npm run build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH'
+
+docker:images:
+  stage: deploy
+  image: docker:27
+  services: [docker:27-dind]
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA ./apps/api
+    - docker build --build-arg NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL -t $CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA ./apps/web
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
